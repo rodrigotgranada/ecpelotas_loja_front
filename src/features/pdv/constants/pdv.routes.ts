@@ -1,4 +1,6 @@
-export const PDV_BASE_PATH = '/alcateia-1908';
+import { PDV_BASE_PATH } from '@/shared/constants/staff-access';
+
+export { PDV_BASE_PATH };
 
 export const PDV_ROUTES = {
   HOME: PDV_BASE_PATH,

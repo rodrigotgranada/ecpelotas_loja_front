@@ -7,6 +7,7 @@ export const STOREFRONT_TEXTS = {
   NAV_CATALOG: 'Vitrine',
   NAV_CART: 'Carrinho',
   NAV_MY_ORDERS: 'Meus Pedidos',
+  NAV_STORE_PANEL: 'Painel da Loja',
   NAV_LOGIN: 'Entrar',
   NAV_LOGOUT: 'Sair',
   SOCIO_ACTIVE_BADGE: 'Sócio em dia',

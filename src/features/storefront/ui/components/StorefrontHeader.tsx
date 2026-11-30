@@ -2,28 +2,29 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { ShoppingCart, ClipboardList, ExternalLink, LogIn, LogOut, Store } from 'lucide-react';
+import {
+  ShoppingCart,
+  ClipboardList,
+  ExternalLink,
+  LogIn,
+  LogOut,
+  Store,
+  LayoutDashboard,
+} from 'lucide-react';
 import { LayoutContainer, Title, Text, Badge, Button } from '@/shared/ui/components';
-import { useAuthStore } from '@/store/useAuthStore';
-import { useCartStore } from '@/store/useCartStore';
 import { STOREFRONT_TEXTS } from '../../constants/storefront.constants';
-import { storefrontService } from '../../services/storefront.service';
+import { useStorefrontHeader } from '../../hooks/useStorefrontHeader';
 
 export const StorefrontHeader = () => {
-  const user = useAuthStore((s) => s.user);
-  const accessToken = useAuthStore((s) => s.accessToken);
-  const hasHydrated = useAuthStore((s) => s.hasHydrated);
-  const logoutStore = useAuthStore((s) => s.logout);
-  const items = useCartStore((s) => s.items);
-
-  const portalUrl = process.env.NEXT_PUBLIC_PORTAL_URL || 'http://localhost:7999';
-  const itemCount = items.reduce((sum, i) => sum + i.quantity, 0);
-  const isLoggedIn = Boolean(hasHydrated && user && accessToken);
-
-  const handleLogout = async () => {
-    await storefrontService.logoutCustomer();
-    logoutStore();
-  };
+  const {
+    user,
+    isLoggedIn,
+    itemCount,
+    canAccessStorePanel,
+    storePanelRoute,
+    portalUrl,
+    handleLogout,
+  } = useStorefrontHeader();
 
   return (
     <LayoutContainer as="header" className="border-b border-border bg-surface/90 backdrop-blur-xs sticky top-0 z-30">
@@ -56,6 +57,15 @@ export const StorefrontHeader = () => {
               {itemCount > 0 && ` (${itemCount})`}
             </Button>
           </Link>
+
+          {canAccessStorePanel && (
+            <Link href={storePanelRoute}>
+              <Button variant="outline" className="px-3 py-1.5 text-xs">
+                <LayoutDashboard className="w-3.5 h-3.5" />
+                {STOREFRONT_TEXTS.NAV_STORE_PANEL}
+              </Button>
+            </Link>
+          )}
 
           {isLoggedIn && user ? (
             <LayoutContainer className="flex items-center gap-2 pl-1">

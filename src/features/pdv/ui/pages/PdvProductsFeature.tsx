@@ -23,6 +23,7 @@ import { CategoryManagerModal } from '../components/CategoryManagerModal';
 
 export const PdvProductsFeature = () => {
   const {
+    canEditCatalog,
     products,
     categories,
     search,
@@ -65,16 +66,18 @@ export const PdvProductsFeature = () => {
           <Title level="h1" className="text-2xl font-extrabold text-text-primary">
             {PDV_TEXTS.PRODUCTS_TITLE}
           </Title>
-          <LayoutContainer className="flex flex-wrap gap-2">
-            <Button variant="outline" onClick={categoryManager.openModal}>
-              <Tags className="w-4 h-4" />
-              {PDV_TEXTS.CATEGORIES_BTN}
-            </Button>
-            <Button variant="primary" onClick={openCreateDrawer}>
-              <Plus className="w-4 h-4" />
-              {PDV_TEXTS.PRODUCTS_NEW_BTN}
-            </Button>
-          </LayoutContainer>
+          {canEditCatalog && (
+            <LayoutContainer className="flex flex-wrap gap-2">
+              <Button variant="outline" onClick={categoryManager.openModal}>
+                <Tags className="w-4 h-4" />
+                {PDV_TEXTS.CATEGORIES_BTN}
+              </Button>
+              <Button variant="primary" onClick={openCreateDrawer}>
+                <Plus className="w-4 h-4" />
+                {PDV_TEXTS.PRODUCTS_NEW_BTN}
+              </Button>
+            </LayoutContainer>
+          )}
         </LayoutContainer>
 
         <LayoutContainer className="relative flex items-center">
@@ -126,14 +129,16 @@ export const PdvProductsFeature = () => {
                     </LayoutContainer>
                   </LayoutContainer>
 
-                  <Button
-                    variant="outline"
-                    onClick={() => openEditDrawer(product)}
-                    className="text-xs self-start md:self-center"
-                  >
-                    <Pencil className="w-3.5 h-3.5" />
-                    {PDV_TEXTS.PRODUCTS_EDIT_BTN}
-                  </Button>
+                  {canEditCatalog && (
+                    <Button
+                      variant="outline"
+                      onClick={() => openEditDrawer(product)}
+                      className="text-xs self-start md:self-center"
+                    >
+                      <Pencil className="w-3.5 h-3.5" />
+                      {PDV_TEXTS.PRODUCTS_EDIT_BTN}
+                    </Button>
+                  )}
                 </LayoutContainer>
 
                 <LayoutContainer className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -166,7 +171,7 @@ export const PdvProductsFeature = () => {
                         </Text>
                       </LayoutContainer>
 
-                      {variant.id && (
+                      {canEditCatalog && variant.id && (
                         <Button
                           variant="outline"
                           onClick={() => openAdjustModal(variant, product.name)}

@@ -2,6 +2,8 @@
 
 import { useState, useEffect, useCallback, useRef } from 'react';
 import toast from 'react-hot-toast';
+import { useAuthStore } from '@/store/useAuthStore';
+import { canAccessPdvScope } from '@/shared/constants/staff-access';
 import {
   pdvService,
   CategoryItem,
@@ -294,7 +296,11 @@ export const usePdvProducts = () => {
     }
   };
 
+  const userRole = useAuthStore((s) => s.user?.role);
+  const canEditCatalog = canAccessPdvScope(userRole, 'INVENTORY');
+
   return {
+    canEditCatalog,
     products,
     categories,
     search,

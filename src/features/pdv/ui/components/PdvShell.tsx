@@ -16,6 +16,7 @@ import {
   Settings,
 } from 'lucide-react';
 import { LayoutContainer, Title, Text, Badge, Button, Spinner } from '@/shared/ui/components';
+import { canAccessPdvScope, PdvScope } from '@/shared/constants/staff-access';
 import { PDV_TEXTS } from '../../constants/pdv.constants';
 import { PDV_ROUTES } from '../../constants/pdv.routes';
 import { usePdvShell } from '../../hooks/usePdvShell';
@@ -24,11 +25,12 @@ export interface PdvShellProps {
   children: React.ReactNode;
 }
 
-const SALES_ROLES = new Set(['OWNER', 'ADMIN', 'STORE_MANAGER', 'SELLER']);
-const INVENTORY_ROLES = new Set(['OWNER', 'ADMIN', 'STORE_MANAGER', 'STOCK_CLERK']);
-const STAFF_ADMIN_ROLES = new Set(['OWNER', 'ADMIN', 'STORE_MANAGER']);
-
-const NAV_ITEMS = [
+const NAV_ITEMS: ReadonlyArray<{
+  href: string;
+  label: string;
+  icon: React.ComponentType<{ className?: string }>;
+  scope: PdvScope;
+}> = [
   { href: PDV_ROUTES.HOME, label: PDV_TEXTS.NAV_HOME, icon: LayoutDashboard, scope: 'ALL' },
   { href: PDV_ROUTES.SALES, label: PDV_TEXTS.NAV_SALES, icon: MessageSquare, scope: 'SALES' },
   { href: PDV_ROUTES.COUNTER, label: PDV_TEXTS.NAV_COUNTER, icon: ShoppingBag, scope: 'SALES' },
@@ -37,7 +39,7 @@ const NAV_ITEMS = [
   { href: PDV_ROUTES.KARDEX, label: PDV_TEXTS.NAV_KARDEX, icon: History, scope: 'INVENTORY' },
   { href: PDV_ROUTES.STAFF, label: PDV_TEXTS.NAV_STAFF, icon: Users, scope: 'STAFF' },
   { href: PDV_ROUTES.SETTINGS, label: PDV_TEXTS.NAV_SETTINGS, icon: Settings, scope: 'STAFF' },
-] as const;
+];
 
 export const PdvShell = ({ children }: PdvShellProps) => {
   const { user, pathname, hasHydrated, isAuthenticated, isAuthorized, handleLogout } = usePdvShell();
@@ -69,13 +71,9 @@ export const PdvShell = ({ children }: PdvShellProps) => {
     );
   }
 
-  const role = (user?.role || '').toUpperCase();
-  const visibleNavItems = NAV_ITEMS.filter((item) => {
-    if (item.scope === 'SALES') return SALES_ROLES.has(role);
-    if (item.scope === 'INVENTORY') return INVENTORY_ROLES.has(role);
-    if (item.scope === 'STAFF') return STAFF_ADMIN_ROLES.has(role);
-    return true;
-  });
+  const visibleNavItems = NAV_ITEMS.filter((item) =>
+    canAccessPdvScope(user?.role, item.scope),
+  );
 
   return (
     <LayoutContainer className="min-h-screen flex flex-col">
