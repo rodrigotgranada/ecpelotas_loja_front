@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import toast from 'react-hot-toast';
 import {
   pdvService,
@@ -25,6 +25,9 @@ export interface CreateFromInvoiceFormState {
 
 export const usePdvInvoices = () => {
   const [invoices, setInvoices] = useState<StockDocument[]>([]);
+  const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState<'ALL' | 'DRAFT' | 'POSTED' | 'CANCELLED'>('ALL');
+  const [typeFilter, setTypeFilter] = useState<'ALL' | 'INBOUND_INVOICE' | 'MANUAL_ENTRY' | 'INVENTORY_ADJUSTMENT'>('ALL');
   const [selectedInvoice, setSelectedInvoice] = useState<StockDocument | null>(null);
   const [categories, setCategories] = useState<CategoryItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -229,8 +232,39 @@ export const usePdvInvoices = () => {
     }
   };
 
+  const filteredInvoices = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return invoices.filter((doc) => {
+      if (statusFilter !== 'ALL' && doc.status !== statusFilter) return false;
+      if (typeFilter !== 'ALL' && doc.docType !== typeFilter) return false;
+      if (!q) return true;
+      return (
+        (doc.invoiceNumber || '').toLowerCase().includes(q) ||
+        (doc.supplierName || '').toLowerCase().includes(q) ||
+        (doc.supplierCnpj || '').toLowerCase().includes(q) ||
+        (doc.accessKey44 || '').toLowerCase().includes(q) ||
+        (doc.notes || '').toLowerCase().includes(q)
+      );
+    });
+  }, [invoices, search, statusFilter, typeFilter]);
+
+  const clearFilters = () => {
+    setSearch('');
+    setStatusFilter('ALL');
+    setTypeFilter('ALL');
+  };
+
   return {
-    invoices,
+    invoices: filteredInvoices,
+    totalInvoicesCount: invoices.length,
+    search,
+    setSearch,
+    statusFilter,
+    setStatusFilter,
+    typeFilter,
+    setTypeFilter,
+    hasActiveFilters: Boolean(search.trim() || statusFilter !== 'ALL' || typeFilter !== 'ALL'),
+    clearFilters,
     selectedInvoice,
     categories,
     isLoading,

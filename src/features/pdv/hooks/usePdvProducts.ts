@@ -51,6 +51,9 @@ export const usePdvProducts = () => {
   const [products, setProducts] = useState<ProductItem[]>([]);
   const [categories, setCategories] = useState<CategoryItem[]>([]);
   const [search, setSearch] = useState('');
+  const [categoryId, setCategoryId] = useState('');
+  const [activeFilter, setActiveFilter] = useState<'ALL' | 'ACTIVE' | 'INACTIVE'>('ALL');
+  const [stockStatus, setStockStatus] = useState<'ALL' | 'IN_STOCK' | 'LOW_STOCK' | 'OUT_OF_STOCK'>('ALL');
   const [isLoading, setIsLoading] = useState(true);
 
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
@@ -68,12 +71,23 @@ export const usePdvProducts = () => {
   const inFlightSaveRef = useRef(false);
   const inFlightAdjustRef = useRef(false);
 
-  const fetchData = useCallback(async (query?: string) => {
+  const fetchData = useCallback(async () => {
     setIsLoading(true);
     try {
+      const activeParam =
+        activeFilter === 'ALL' ? undefined : activeFilter === 'ACTIVE';
       const [catList, prodRes] = await Promise.all([
         pdvService.listCategories(),
-        pdvService.listProducts(query, 1, 50),
+        pdvService.listProducts(
+          {
+            search: search.trim() || undefined,
+            categoryId: categoryId || undefined,
+            active: activeParam,
+            stockStatus,
+          },
+          1,
+          50,
+        ),
       ]);
       setCategories(catList);
       setProducts(prodRes.data);
@@ -82,14 +96,25 @@ export const usePdvProducts = () => {
     } finally {
       setIsLoading(false);
     }
-  }, []);
+  }, [search, categoryId, activeFilter, stockStatus]);
 
   useEffect(() => {
     const timer = setTimeout(() => {
-      fetchData(search.trim() || undefined);
+      void fetchData();
     }, 250);
     return () => clearTimeout(timer);
-  }, [search, fetchData]);
+  }, [fetchData]);
+
+  const clearFilters = () => {
+    setSearch('');
+    setCategoryId('');
+    setActiveFilter('ALL');
+    setStockStatus('ALL');
+  };
+
+  const hasActiveFilters = Boolean(
+    search.trim() || categoryId || activeFilter !== 'ALL' || stockStatus !== 'ALL',
+  );
 
   const openCreateDrawer = () => {
     setEditingProductId(null);
@@ -244,7 +269,7 @@ export const usePdvProducts = () => {
 
       toast.success(PDV_TEXTS.PRODUCTS_SAVE_SUCCESS);
       setIsDrawerOpen(false);
-      await fetchData(search.trim() || undefined);
+      await fetchData();
     } catch (error) {
       toast.error(extractApiError(error, PDV_TEXTS.PRODUCTS_SAVE_ERROR));
     } finally {
@@ -287,7 +312,7 @@ export const usePdvProducts = () => {
       await pdvService.adjustStock(adjustTarget.id, delta, reason);
       toast.success(PDV_TEXTS.ADJUST_SUCCESS);
       setAdjustTarget(null);
-      await fetchData(search.trim() || undefined);
+      await fetchData();
     } catch (error) {
       toast.error(extractApiError(error, PDV_TEXTS.ADJUST_ERROR));
     } finally {
@@ -305,6 +330,14 @@ export const usePdvProducts = () => {
     categories,
     search,
     setSearch,
+    categoryId,
+    setCategoryId,
+    activeFilter,
+    setActiveFilter,
+    stockStatus,
+    setStockStatus,
+    hasActiveFilters,
+    clearFilters,
     isLoading,
     isDrawerOpen,
     editingProductId,
@@ -331,6 +364,6 @@ export const usePdvProducts = () => {
     openAdjustModal,
     closeAdjustModal,
     handleConfirmAdjust,
-    refreshProducts: () => fetchData(search.trim() || undefined),
+    refreshProducts: () => fetchData(),
   };
 };

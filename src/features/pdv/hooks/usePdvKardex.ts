@@ -9,6 +9,7 @@ import { extractApiError } from '../utils/pdv.formatters';
 export const usePdvKardex = () => {
   const [movements, setMovements] = useState<StockMovement[]>([]);
   const [filterText, setFilterText] = useState('');
+  const [movementType, setMovementType] = useState('ALL');
   const [isLoading, setIsLoading] = useState(true);
 
   const fetchMovements = useCallback(async () => {
@@ -32,19 +33,33 @@ export const usePdvKardex = () => {
 
   const filteredMovements = useMemo(() => {
     const query = filterText.trim().toLowerCase();
-    if (!query) return movements;
-    return movements.filter(
-      (item) =>
+    return movements.filter((item) => {
+      if (movementType !== 'ALL' && item.movementType !== movementType) {
+        return false;
+      }
+      if (!query) return true;
+      return (
         item.sku.toLowerCase().includes(query) ||
         item.productName.toLowerCase().includes(query) ||
-        (item.reason || '').toLowerCase().includes(query),
-    );
-  }, [movements, filterText]);
+        (item.reason || '').toLowerCase().includes(query) ||
+        (item.actorName || '').toLowerCase().includes(query)
+      );
+    });
+  }, [movements, filterText, movementType]);
+
+  const clearFilters = () => {
+    setFilterText('');
+    setMovementType('ALL');
+  };
 
   return {
     movements: filteredMovements,
     filterText,
     setFilterText,
+    movementType,
+    setMovementType,
+    hasActiveFilters: Boolean(filterText.trim() || movementType !== 'ALL'),
+    clearFilters,
     isLoading,
     refresh: fetchMovements,
   };

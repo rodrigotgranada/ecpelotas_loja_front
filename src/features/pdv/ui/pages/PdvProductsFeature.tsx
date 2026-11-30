@@ -9,6 +9,8 @@ import {
   Badge,
   Button,
   Input,
+  Select,
+  SelectOption,
   Spinner,
   SafeImage,
 } from '@/shared/ui/components';
@@ -28,6 +30,14 @@ export const PdvProductsFeature = () => {
     categories,
     search,
     setSearch,
+    categoryId,
+    setCategoryId,
+    activeFilter,
+    setActiveFilter,
+    stockStatus,
+    setStockStatus,
+    hasActiveFilters,
+    clearFilters,
     isLoading,
     isDrawerOpen,
     editingProductId,
@@ -80,15 +90,61 @@ export const PdvProductsFeature = () => {
           )}
         </LayoutContainer>
 
-        <LayoutContainer className="relative flex items-center">
-          <Search className="w-4 h-4 text-text-secondary absolute left-3.5 pointer-events-none" />
-          <Input
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder={PDV_TEXTS.PRODUCTS_SEARCH_PLACEHOLDER}
-            className="pl-10"
-          />
+        <LayoutContainer className="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
+          <LayoutContainer className="md:col-span-5 relative flex items-center">
+            <Search className="w-4 h-4 text-text-secondary absolute left-3.5 pointer-events-none" />
+            <Input
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder={PDV_TEXTS.PRODUCTS_SEARCH_PLACEHOLDER}
+              className="pl-10"
+            />
+          </LayoutContainer>
+
+          <LayoutContainer className="md:col-span-3">
+            <Select value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
+              <SelectOption value="">{PDV_TEXTS.PRODUCTS_FILTER_ALL_CATEGORIES}</SelectOption>
+              {categories.map((cat) => (
+                <SelectOption key={cat.id} value={cat.id}>
+                  {cat.name}
+                </SelectOption>
+              ))}
+            </Select>
+          </LayoutContainer>
+
+          <LayoutContainer className="md:col-span-2">
+            <Select
+              value={activeFilter}
+              onChange={(e) => setActiveFilter(e.target.value as 'ALL' | 'ACTIVE' | 'INACTIVE')}
+            >
+              <SelectOption value="ALL">{PDV_TEXTS.PRODUCTS_FILTER_ALL_STATUS}</SelectOption>
+              <SelectOption value="ACTIVE">{PDV_TEXTS.PRODUCTS_FILTER_ONLY_ACTIVE}</SelectOption>
+              <SelectOption value="INACTIVE">{PDV_TEXTS.PRODUCTS_FILTER_ONLY_INACTIVE}</SelectOption>
+            </Select>
+          </LayoutContainer>
+
+          <LayoutContainer className="md:col-span-2">
+            <Select
+              value={stockStatus}
+              onChange={(e) =>
+                setStockStatus(e.target.value as 'ALL' | 'IN_STOCK' | 'LOW_STOCK' | 'OUT_OF_STOCK')
+              }
+            >
+              <SelectOption value="ALL">{PDV_TEXTS.PRODUCTS_FILTER_ALL_STOCK}</SelectOption>
+              <SelectOption value="IN_STOCK">{PDV_TEXTS.PRODUCTS_FILTER_IN_STOCK}</SelectOption>
+              <SelectOption value="LOW_STOCK">{PDV_TEXTS.PRODUCTS_FILTER_LOW_STOCK}</SelectOption>
+              <SelectOption value="OUT_OF_STOCK">{PDV_TEXTS.PRODUCTS_FILTER_OUT_OF_STOCK}</SelectOption>
+            </Select>
+          </LayoutContainer>
         </LayoutContainer>
+
+        {hasActiveFilters && (
+          <LayoutContainer className="flex justify-end">
+            <Button variant="ghost" onClick={clearFilters} className="text-xs px-3 py-1.5">
+              {PDV_TEXTS.PRODUCTS_FILTER_CLEAR}
+            </Button>
+          </LayoutContainer>
+        )}
 
         {isLoading ? (
           <Spinner text={PDV_TEXTS.PRODUCTS_LOADING} />

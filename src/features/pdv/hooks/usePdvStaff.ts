@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import toast from 'react-hot-toast';
 import { StoreUser, useAuthStore } from '@/store/useAuthStore';
 import { pdvService } from '../services/pdv.service';
@@ -28,6 +28,9 @@ const createInitialStaffForm = (): StaffFormState => ({
 export const usePdvStaff = () => {
   const currentUser = useAuthStore((s) => s.user);
   const [staffList, setStaffList] = useState<StoreUser[]>([]);
+  const [search, setSearch] = useState('');
+  const [roleFilter, setRoleFilter] = useState('ALL');
+  const [statusFilter, setStatusFilter] = useState<'ALL' | 'ACTIVE' | 'INACTIVE'>('ALL');
   const [isLoading, setIsLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingStaff, setEditingStaff] = useState<StoreUser | null>(null);
@@ -147,8 +150,40 @@ export const usePdvStaff = () => {
     }
   };
 
+  const filteredStaffList = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return staffList.filter((member) => {
+      if (roleFilter !== 'ALL' && (member.role || '').toUpperCase() !== roleFilter) {
+        return false;
+      }
+      if (statusFilter === 'ACTIVE' && !member.active) return false;
+      if (statusFilter === 'INACTIVE' && member.active) return false;
+      if (!q) return true;
+      return (
+        member.fullName.toLowerCase().includes(q) ||
+        (member.email || '').toLowerCase().includes(q) ||
+        (member.cpf || '').toLowerCase().includes(q)
+      );
+    });
+  }, [staffList, search, roleFilter, statusFilter]);
+
+  const clearFilters = () => {
+    setSearch('');
+    setRoleFilter('ALL');
+    setStatusFilter('ALL');
+  };
+
   return {
-    staffList,
+    staffList: filteredStaffList,
+    totalStaffCount: staffList.length,
+    search,
+    setSearch,
+    roleFilter,
+    setRoleFilter,
+    statusFilter,
+    setStatusFilter,
+    hasActiveFilters: Boolean(search.trim() || roleFilter !== 'ALL' || statusFilter !== 'ALL'),
+    clearFilters,
     isLoading,
     isModalOpen,
     editingStaff,

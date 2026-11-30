@@ -9,6 +9,8 @@ import {
   Badge,
   Button,
   Input,
+  Select,
+  SelectOption,
   Spinner,
 } from '@/shared/ui/components';
 import { PDV_TEXTS } from '../../constants/pdv.constants';
@@ -20,6 +22,15 @@ import { CreateFromInvoiceModal } from '../components/CreateFromInvoiceModal';
 export const PdvInvoicesFeature = () => {
   const {
     invoices,
+    totalInvoicesCount,
+    search,
+    setSearch,
+    statusFilter,
+    setStatusFilter,
+    typeFilter,
+    setTypeFilter,
+    hasActiveFilters,
+    clearFilters,
     selectedInvoice,
     categories,
     isLoading,
@@ -72,12 +83,61 @@ export const PdvInvoicesFeature = () => {
           </LayoutContainer>
         </LayoutContainer>
 
+        <LayoutContainer className="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
+          <LayoutContainer className="md:col-span-6 relative flex items-center">
+            <Search className="w-4 h-4 text-text-secondary absolute left-3.5 pointer-events-none" />
+            <Input
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder={PDV_TEXTS.INVOICES_SEARCH_PLACEHOLDER}
+              className="pl-10"
+            />
+          </LayoutContainer>
+
+          <LayoutContainer className="md:col-span-3">
+            <Select
+              value={statusFilter}
+              onChange={(e) =>
+                setStatusFilter(e.target.value as 'ALL' | 'DRAFT' | 'POSTED' | 'CANCELLED')
+              }
+            >
+              <SelectOption value="ALL">{PDV_TEXTS.INVOICES_FILTER_ALL_STATUS}</SelectOption>
+              <SelectOption value="DRAFT">{PDV_TEXTS.INVOICES_STATUS_DRAFT}</SelectOption>
+              <SelectOption value="POSTED">{PDV_TEXTS.INVOICES_STATUS_POSTED}</SelectOption>
+              <SelectOption value="CANCELLED">{PDV_TEXTS.INVOICES_STATUS_CANCELLED}</SelectOption>
+            </Select>
+          </LayoutContainer>
+
+          <LayoutContainer className="md:col-span-3">
+            <Select
+              value={typeFilter}
+              onChange={(e) =>
+                setTypeFilter(
+                  e.target.value as 'ALL' | 'INBOUND_INVOICE' | 'MANUAL_ENTRY' | 'INVENTORY_ADJUSTMENT',
+                )
+              }
+            >
+              <SelectOption value="ALL">{PDV_TEXTS.INVOICES_FILTER_ALL_TYPES}</SelectOption>
+              <SelectOption value="INBOUND_INVOICE">{PDV_TEXTS.INVOICES_TYPE_INBOUND}</SelectOption>
+              <SelectOption value="MANUAL_ENTRY">{PDV_TEXTS.INVOICES_TYPE_MANUAL}</SelectOption>
+              <SelectOption value="INVENTORY_ADJUSTMENT">{PDV_TEXTS.INVOICES_TYPE_ADJUST}</SelectOption>
+            </Select>
+          </LayoutContainer>
+        </LayoutContainer>
+
         {isLoading ? (
           <Spinner text={PDV_TEXTS.INVOICES_LOADING} />
         ) : invoices.length === 0 ? (
           <LayoutContainer className="bg-surface border border-border rounded-2xl p-10 text-center space-y-3">
             <FileText className="w-10 h-10 text-primary mx-auto opacity-80" />
-            <Text className="text-sm text-text-secondary">{PDV_TEXTS.INVOICES_EMPTY}</Text>
+            <Text className="text-sm text-text-secondary">
+              {totalInvoicesCount > 0 ? PDV_TEXTS.INVOICES_FILTER_EMPTY : PDV_TEXTS.INVOICES_EMPTY}
+            </Text>
+            {hasActiveFilters && (
+              <Button variant="ghost" onClick={clearFilters} className="text-xs mx-auto">
+                {PDV_TEXTS.PRODUCTS_FILTER_CLEAR}
+              </Button>
+            )}
           </LayoutContainer>
         ) : (
           <LayoutContainer className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">

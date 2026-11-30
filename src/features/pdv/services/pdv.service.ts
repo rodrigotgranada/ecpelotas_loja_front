@@ -185,9 +185,25 @@ export const pdvService = {
     return res.data;
   },
 
-  listProducts: async (search?: string, page = 1, limit = 30) => {
+  listProducts: async (
+    filters?: {
+      search?: string;
+      categoryId?: string;
+      active?: boolean;
+      stockStatus?: string;
+    },
+    page = 1,
+    limit = 30,
+  ) => {
     const res = await api.get<{ data: ProductItem[]; total: number }>('/admin/products', {
-      params: { search: search || undefined, page, limit },
+      params: {
+        search: filters?.search || undefined,
+        categoryId: filters?.categoryId || undefined,
+        active: filters?.active !== undefined ? filters.active : undefined,
+        stockStatus: filters?.stockStatus && filters.stockStatus !== 'ALL' ? filters.stockStatus : undefined,
+        page,
+        limit,
+      },
     });
     return res.data;
   },
